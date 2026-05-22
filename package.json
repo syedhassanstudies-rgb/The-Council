@@ -4,9 +4,15 @@
   "description": "Multi-Agent AI IDE",
   "main": "electron/main.js",
   "scripts": {
-    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "build": "vite build && electron-builder",
-    "vite": "vite"
+    "dev": "concurrently -k \"npm run dev:backend\" \"npm run dev:vite\" \"npm run dev:electron\"",
+    "dev:vite": "vite",
+    "dev:electron": "wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .",
+    "dev:backend": "cd backend && python -m uvicorn main:app --host 127.0.0.1 --port 8000",
+    "build": "vite build && cross-env NODE_ENV=production electron-builder",
+    "vite": "vite",
+    "backend": "cd backend && python -m uvicorn main:app --host 127.0.0.1 --port 8000",
+    "test:models": "cd backend && python test_models.py",
+    "test:backend": "cd backend && python -m unittest discover -s tests -q"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -17,6 +23,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
     "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
     "electron": "^29.4.6",
     "electron-builder": "^24.13.3",
     "vite": "^5.4.21",
@@ -47,7 +54,7 @@
     "url": "git+https://github.com/syedhassanstudies-rgb/The-Council.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "The Council",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {

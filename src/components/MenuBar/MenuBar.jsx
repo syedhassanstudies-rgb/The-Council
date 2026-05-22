@@ -18,7 +18,7 @@ const MENUS = {
     { label: 'Copy',            shortcut: 'Ctrl+C',        action: 'copy' },
     { label: 'Paste',           shortcut: 'Ctrl+V',        action: 'paste' },
     { type: 'separator' },
-    { label: 'Find',            shortcut: 'Ctrl+F',        action: 'find' },
+    { label: 'Find in Editor',  shortcut: 'Ctrl+F',        action: 'find' },
     { label: 'Replace',         shortcut: 'Ctrl+H',        action: 'replace' },
     { label: 'Select All',      shortcut: 'Ctrl+A',        action: 'selectAll' },
   ],

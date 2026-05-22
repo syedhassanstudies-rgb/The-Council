@@ -1,12 +1,19 @@
-import React, { useRef } from 'react'
+import React, { useRef, useCallback } from 'react'
 import Editor from '@monaco-editor/react'
 import useEditorStore from '../../store/editorStore'
 
 const LANG_MAP = {
-  js: 'javascript', jsx: 'javascript',
-  ts: 'typescript', tsx: 'typescript',
-  py: 'python', css: 'css', html: 'html',
-  json: 'json', md: 'markdown', yml: 'yaml', yaml: 'yaml',
+  js: 'javascript',
+  jsx: 'javascript',
+  ts: 'typescript',
+  tsx: 'typescript',
+  py: 'python',
+  css: 'css',
+  html: 'html',
+  json: 'json',
+  md: 'markdown',
+  yml: 'yaml',
+  yaml: 'yaml',
 }
 
 function getLanguage(filePath) {
@@ -17,43 +24,46 @@ function getLanguage(filePath) {
 
 export default function MonacoEditor() {
   const editorRef = useRef(null)
-  const { activeTab, fileContents, setFileContent, markDirty, markClean } = useEditorStore()
+  const {
+    activeTab,
+    fileContents,
+    setFileContent,
+    markDirty,
+    markClean,
+    setEditorInstance,
+  } = useEditorStore()
 
   const content = activeTab ? (fileContents[activeTab] ?? '') : ''
   const language = getLanguage(activeTab)
 
-  function handleMount(editor) {
-    editorRef.current = editor
-  }
+  const handleMount = useCallback(
+    editor => {
+      editorRef.current = editor
+      setEditorInstance(editor)
+    },
+    [setEditorInstance]
+  )
 
-  async function handleChange(value) {
-    if (!activeTab) return
-    setFileContent(activeTab, value)
-    markDirty(activeTab)
-  }
+  const handleChange = useCallback(
+    value => {
+      if (!activeTab) return
+      setFileContent(activeTab, value ?? '')
+      markDirty(activeTab)
+    },
+    [activeTab, setFileContent, markDirty]
+  )
 
-  async function handleSave() {
+  const handleSave = useCallback(async () => {
     if (!activeTab) return
-    await window.electronAPI?.writeFile(activeTab, fileContents[activeTab])
+    const body = fileContents[activeTab] ?? ''
+    await window.electronAPI?.writeFile(activeTab, body)
     markClean(activeTab)
-  }
-
-  // Ctrl+S to save
-  React.useEffect(() => {
-    const down = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault()
-        handleSave()
-      }
-    }
-    window.addEventListener('keydown', down)
-    return () => window.removeEventListener('keydown', down)
-  }, [activeTab, fileContents])
+  }, [activeTab, fileContents, markClean])
 
   if (!activeTab) {
     return (
       <div className="editor-empty">
-        <p>⚖️ Open a file from the explorer to start editing</p>
+        <p>Open a file from the explorer to start editing</p>
       </div>
     )
   }

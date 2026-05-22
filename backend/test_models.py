@@ -1,24 +1,29 @@
 import asyncio
 from pathlib import Path
+
 from dotenv import load_dotenv
-load_dotenv(Path('..') / '.env')
+
+load_dotenv(Path(__file__).parent.parent / ".env")
 
 from models.gemini import gemini_complete
 from models.groq_client import groq_complete
 from models.openrouter import openrouter_complete
-import httpx, os
+import httpx
+import os
+
 
 async def test_openrouter_debug():
-    """Test OpenRouter with detailed error output"""
     key = os.getenv("OPENROUTER_API_KEY")
-    print(f"OpenRouter key loaded: {bool(key)}")
-    print(f"Key preview: {key[:8] if key else 'NONE'}...")
+    if not key:
+        print("OpenRouter key: NOT SET")
+        return
 
-    # Test with simplest possible request first
+    print("OpenRouter key: configured")
+
     payload = {
         "model": "openai/gpt-oss-120b:free",
         "messages": [{"role": "user", "content": "Say hello"}],
-        "max_tokens": 50
+        "max_tokens": 50,
     }
 
     async with httpx.AsyncClient(timeout=60) as client:
@@ -28,15 +33,16 @@ async def test_openrouter_debug():
                 "Authorization": f"Bearer {key}",
                 "Content-Type": "application/json",
                 "HTTP-Referer": "https://github.com/the-council-ide",
-                "X-Title": "The Council IDE"
+                "X-Title": "The Council IDE",
             },
-            json=payload
+            json=payload,
         )
         print(f"Status: {r.status_code}")
         if r.status_code == 200:
             print(f"Response: {r.json()['choices'][0]['message']['content']}")
         else:
-            print(f"Full error: {r.text}")
+            print(f"Error: {r.text[:300]}")
+
 
 async def test_all():
     print("=" * 50)
@@ -44,9 +50,9 @@ async def test_all():
     print("=" * 50)
     try:
         r = await gemini_complete("Say 'Gemini online' and nothing else")
-        print(f"✅ Gemini: {r.strip()}")
+        print(f"OK Gemini: {r.strip()}")
     except Exception as e:
-        print(f"❌ Gemini failed: {e}")
+        print(f"FAIL Gemini: {e}")
 
     print()
     print("=" * 50)
@@ -54,9 +60,9 @@ async def test_all():
     print("=" * 50)
     try:
         r = await groq_complete("Say 'Groq online' and nothing else")
-        print(f"✅ Groq: {r.strip()}")
+        print(f"OK Groq: {r.strip()}")
     except Exception as e:
-        print(f"❌ Groq failed: {e}")
+        print(f"FAIL Groq: {e}")
 
     print()
     print("=" * 50)
@@ -66,15 +72,17 @@ async def test_all():
 
     print()
     print("=" * 50)
-    print("TEST 4 — OpenRouter fallback (Llama via OR)")
+    print("TEST 4 — OpenRouter lead_dev")
     print("=" * 50)
     try:
         r = await openrouter_complete(
             "Say 'OpenRouter online' and nothing else",
-            agent_role="reviewer"  # tries llama-4-scout:free
+            agent_role="lead_dev",
         )
-        print(f"✅ OpenRouter: {r.strip()}")
+        print(f"OK OpenRouter: {r.strip()}")
     except Exception as e:
-        print(f"❌ OpenRouter failed: {e}")
+        print(f"FAIL OpenRouter: {e}")
 
-asyncio.run(test_all())
+
+if __name__ == "__main__":
+    asyncio.run(test_all())

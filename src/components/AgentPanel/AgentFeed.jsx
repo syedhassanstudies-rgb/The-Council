@@ -13,12 +13,18 @@ const TAG_MAP = {
   error:        { label: '[ERR]',   cls: 'error' },
 }
 
+function messageForEvent(event) {
+  if (event.message) return event.message
+  if (event.type === 'agent_done') return `${event.name || event.role} finished`
+  return ''
+}
+
 export default function AgentFeed({ events, isRunning }) {
   return (
     <div className="feed-console">
       {events.map((event, i) => {
         const tag = TAG_MAP[event.type] || { label: '[LOG]', cls: 'plan' }
-        const msg = event.message || (event.type === 'agent_done' ? `${event.name} finished` : '')
+        const msg = messageForEvent(event)
         if (!msg) return null
         return (
           <div key={i} className="feed-row">

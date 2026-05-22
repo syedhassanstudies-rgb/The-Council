@@ -23,16 +23,20 @@ export default function FileTreeItem({ item, depth }) {
   const { openFile, setFileContent, activeTab } = useEditorStore()
 
   async function handleClick() {
-    if (item.isDirectory) {
-      if (!open) {
-        const entries = await window.electronAPI?.readDir(item.path)
-        setChildren(entries || [])
+    try {
+      if (item.isDirectory) {
+        if (!open) {
+          const entries = await window.electronAPI?.readDir(item.path)
+          setChildren(entries || [])
+        }
+        setOpen(!open)
+      } else {
+        const content = await window.electronAPI?.readFile(item.path)
+        setFileContent(item.path, content)
+        openFile({ name: item.name, path: item.path })
       }
-      setOpen(!open)
-    } else {
-      const content = await window.electronAPI?.readFile(item.path)
-      setFileContent(item.path, content)
-      openFile({ name: item.name, path: item.path })
+    } catch (err) {
+      window.alert(err.message || 'File operation failed')
     }
   }
 

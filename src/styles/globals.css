@@ -508,6 +508,10 @@ body {
 @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
 
 /* ── Agent Panel ────────────────────────── */
+.agent-panel--hidden {
+  display: none !important;
+}
+
 .agent-panel {
   width: var(--agentpanel-w);
   background: var(--surface);
@@ -809,6 +813,18 @@ body {
   line-height: 1.5;
   margin: 0;
 }
+.agent-expand-btn {
+  display: block;
+  margin: 4px 0 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 11px;
+  cursor: pointer;
+  font-family: Inter, sans-serif;
+}
+.agent-expand-btn:hover { text-decoration: underline; }
 
 /* ── Agent Placeholder ──────────────────── */
 .agent-placeholder {
@@ -852,6 +868,21 @@ body {
 }
 .status-item:hover { opacity: 1; }
 .status-item .material-symbols-outlined { font-size: 13px; }
+.status-btn {
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+}
+.terminal-output-log {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  max-height: 100%;
+  overflow-y: auto;
+}
 .status-divider { width: 1px; height: 12px; background: rgba(0,40,92,0.3); }
 
 /* ── Menu Dropdowns ─────────────────────── */
