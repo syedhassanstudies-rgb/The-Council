@@ -10,12 +10,11 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 MODELS = {
-    "lead_dev":  "openai/gpt-oss-120b:free",        # fallback from qwen, very capable
+    "lead_dev":  "openai/gpt-oss-120b:free",
     "debugger":  "deepseek/deepseek-v4-flash:free",
-    "frontend":  "meta-llama/llama-3.3-70b-instruct:free",
+    "frontend":  "openai/gpt-oss-20b:free",        # lighter, less congested
     "reviewer":  "openai/gpt-oss-120b:free",
 }
-
 async def openrouter_complete(prompt: str, system: str = "", agent_role: str = "lead_dev", retries: int = 3) -> str:
     model = MODELS.get(agent_role, MODELS["lead_dev"])
     messages = []

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import useEditorStore from '../../store/editorStore'
 import FileTreeItem from './FileTreeItem'
 
@@ -13,27 +13,34 @@ export default function FileTree() {
     setFileTree(entries || [])
   }
 
+  const folderName = rootPath ? rootPath.split(/[\\/]/).pop() : ''
+
   return (
     <div className="file-tree">
       <div className="file-tree-header">
-        <span>EXPLORER</span>
-        <button className="open-folder-btn" onClick={openFolder} title="Open Folder">
-          📂
+        <span>Explorer</span>
+        <button onClick={openFolder} title="Open Folder">
+          <span className="material-symbols-outlined">folder_open</span>
         </button>
       </div>
 
       {rootPath ? (
         <div className="file-tree-body">
+          <div className="file-tree-item" style={{fontWeight:700, color:'var(--on-surface)', paddingLeft:8}}>
+            <span className="material-symbols-outlined" style={{fontSize:16,color:'var(--primary)'}}>expand_more</span>
+            <span className="item-name" style={{textTransform:'uppercase', fontSize:11, letterSpacing:'0.06em'}}>{folderName}</span>
+          </div>
           {fileTree
             .sort((a, b) => b.isDirectory - a.isDirectory || a.name.localeCompare(b.name))
             .map(item => (
-              <FileTreeItem key={item.path} item={item} depth={0} />
+              <FileTreeItem key={item.path} item={item} depth={1} />
             ))}
         </div>
       ) : (
         <div className="file-tree-empty">
+          <span className="material-symbols-outlined">folder_open</span>
           <p>No folder open</p>
-          <button onClick={openFolder}>Open Folder</button>
+          <button className="open-folder-btn-main" onClick={openFolder}>Open Folder</button>
         </div>
       )}
     </div>
